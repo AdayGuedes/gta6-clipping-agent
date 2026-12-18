@@ -529,6 +529,21 @@ propuestas que salen del alcance de la SPEC se registran abajo, en
     cuatro puntos del alcance, en ese orden. Lo que queda abierto está en
     «Resultados de la fase 7» de Propuestas.
 
+## D21 · 2026-12-18 · El criterio D15 no está superado
+
+- **Veredicto (18-dic-2026):** con el conteo por momento (fase 7), Rubius K=20
+  5/9, azar 1,68, p=0,0165 PASS; DjMaRiiO K=20 2/8, azar 1,22, p=0,3618 FAIL. La
+  barra fijada en D15 (aciertos@20 sobre el azar con p<0,05 en la configuración
+  fijada) no se cumple en los dos fixtures, así que el criterio queda declarado
+  **NO superado**.
+- **El fallo es de ranking, no de señal:** en K=40 pasan los dos (Rubius 7/9
+  p=0,0140; DjMaRiiO 6/8 p=0,0095). El juez no aporta ordenación: AUC 0,644
+  (p=0,10) en Rubius y 0,535 (p=0,40) en DjMaRiiO; el CLI sobre los momentos del
+  juez da 2/9 y 0/8. Ni suprimir la tormenta `!rested` ni reordenar con el juez
+  recuperan aciertos@20, según el contrafactual de la fase 7.
+- **Consecuencia:** la fase 8 es diagnóstico del ranking y propuesta de arreglo;
+  el arreglo en sí queda para la fase siguiente, a probar contra la misma barra.
+
 ## Propuestas
 
 Las propuestas no están numeradas como decisiones: quedan abiertas hasta que el
