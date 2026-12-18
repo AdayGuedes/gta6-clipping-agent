@@ -73,6 +73,13 @@ EVALUATION_LINES = [
     "  - 00:10:10-00:10:40: detected",
     "  - 00:33:30-00:34:10: detected",
     "  - 00:50:00-00:50:30: detected",
+    (
+        "Evaluation by moment: 3/3 reference moments detected "
+        "(clips less than 60 s apart merged, tolerance +/-60 s)"
+    ),
+    "  - 00:10:10-00:10:40: detected",
+    "  - 00:33:30-00:34:10: detected",
+    "  - 00:50:00-00:50:30: detected",
 ]
 
 
@@ -590,6 +597,10 @@ def test_a_clip_whose_candidate_falls_outside_the_top_moments_is_reported_missed
         "  - 00:33:30-00:34:10: detected",
         "  - 00:50:00-00:50:30: missed",
     ]
+    assert lines[7] == (
+        "Evaluation by moment: 2/3 reference moments detected "
+        "(clips less than 60 s apart merged, tolerance +/-60 s)"
+    )
 
 
 def far_reference(tmp_path):
@@ -613,6 +624,7 @@ def test_a_clip_far_from_every_candidate_window_is_reported_missed(tmp_path):
         "  - 00:10:10-00:10:40: detected",
         "  - 01:25:00-01:25:30: missed",
     ]
+    assert lines[6].startswith("Evaluation by moment: 1/2 reference moments")
 
 
 def test_the_far_clip_is_more_than_sixty_seconds_past_the_last_candidate_window():
@@ -622,6 +634,30 @@ def test_the_far_clip_is_more_than_sixty_seconds_past_the_last_candidate_window(
 
     assert last_end_s == 4940.0
     assert 5100 - last_end_s > 60
+
+
+def test_clips_less_than_sixty_seconds_apart_count_as_one_moment(tmp_path):
+    reference = write_json(
+        tmp_path,
+        "close_reference.json",
+        [
+            {"start_s": 610, "end_s": 640},
+            {"start_s": 660, "end_s": 690},
+            {"start_s": 5100, "end_s": 5130},
+        ],
+    )
+
+    _, _, lines = run_demo(tmp_path, FakeJudge(demo_outcomes()), reference)
+
+    assert lines[3].startswith("Evaluation: 2/3 reference clips detected")
+    assert lines[7:10] == [
+        (
+            "Evaluation by moment: 1/2 reference moments detected "
+            "(clips less than 60 s apart merged, tolerance +/-60 s)"
+        ),
+        "  - 00:10:10-00:11:30: detected",
+        "  - 01:25:00-01:25:30: missed",
+    ]
 
 
 def test_no_evaluation_lines_without_reference(tmp_path):
@@ -1340,7 +1376,15 @@ def test_the_cli_offers_no_upload_or_publish_option():
 
     options = {option for action in parser._actions for option in action.option_strings}
 
-    assert options == {"-h", "--help", "--transcript", "--chat", "--out", "--reference"}
+    assert options == {
+        "-h",
+        "--help",
+        "--transcript",
+        "--chat",
+        "--out",
+        "--reference",
+        "--k",
+    }
 
 
 # subprocess (never builds the judge)
@@ -1361,7 +1405,7 @@ def test_cli_help_lists_the_arguments():
     result = run_cli("--help")
 
     assert result.returncode == 0
-    for option in ("--transcript", "--chat", "--out", "--reference"):
+    for option in ("--transcript", "--chat", "--out", "--reference", "--k"):
         assert option in result.stdout
 
 
@@ -1370,3 +1414,42 @@ def test_cli_without_arguments_exits_with_code_two():
 
     assert result.returncode == 2
     assert "required" in result.stderr
+
+
+# --k
+
+
+def test_run_judges_as_many_candidates_as_top_k(tmp_path):
+    judge = UsageJudge(demo_outcomes())
+    out_path = tmp_path / "resultados.json"
+
+    run(TRANSCRIPT, CHAT, out_path, judge, stream=io.StringIO(), top_k=8)
+
+    assert judge.calls == 8
+
+
+def test_run_defaults_to_twenty_candidates(tmp_path):
+    judge = UsageJudge(demo_outcomes())
+
+    run_demo(tmp_path, judge)
+
+    assert judge.calls == 20
+
+
+@pytest.mark.parametrize("value", ["0", "-3", "abc", "2.5"])
+def test_main_rejects_an_invalid_k_with_code_two_before_judging(
+    tmp_path, capsys, fake_judge, value
+):
+    with pytest.raises(SystemExit) as exit_info:
+        main(cli_args(tmp_path, **{"--k": value}))
+
+    assert exit_info.value.code == 2
+    assert "error:" in capsys.readouterr().err
+    assert fake_judge.calls == 0
+
+
+def test_main_passes_k_to_the_detector(tmp_path, capsys, fake_judge):
+    code = main(cli_args(tmp_path, **{"--k": 6}))
+
+    assert code == EXIT_OK
+    assert len(fake_judge.requests) == 6

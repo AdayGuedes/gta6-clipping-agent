@@ -529,6 +529,21 @@ propuestas que salen del alcance de la SPEC se registran abajo, en
     cuatro puntos del alcance, en ese orden. Lo que queda abierto está en
     «Resultados de la fase 7» de Propuestas.
 
+## D21 · 2026-12-18 · El criterio D15 no está superado
+
+- **Veredicto (18-dic-2026):** con el conteo por momento (fase 7), Rubius K=20
+  5/9, azar 1,68, p=0,0165 PASS; DjMaRiiO K=20 2/8, azar 1,22, p=0,3618 FAIL. La
+  barra fijada en D15 (aciertos@20 sobre el azar con p<0,05 en la configuración
+  fijada) no se cumple en los dos fixtures, así que el criterio queda declarado
+  **NO superado**.
+- **El fallo es de ranking, no de señal:** en K=40 pasan los dos (Rubius 7/9
+  p=0,0140; DjMaRiiO 6/8 p=0,0095). El juez no aporta ordenación: AUC 0,644
+  (p=0,10) en Rubius y 0,535 (p=0,40) en DjMaRiiO; el CLI sobre los momentos del
+  juez da 2/9 y 0/8. Ni suprimir la tormenta `!rested` ni reordenar con el juez
+  recuperan aciertos@20, según el contrafactual de la fase 7.
+- **Consecuencia:** la fase 8 es diagnóstico del ranking y propuesta de arreglo;
+  el arreglo en sí queda para la fase siguiente, a probar contra la misma barra.
+
 ## Propuestas
 
 Las propuestas no están numeradas como decisiones: quedan abiertas hasta que el
@@ -619,3 +634,30 @@ arquitecto las resuelva y se registren como D-n.
      igualmente, la regla de menor coste medida es un pico por tormenta, con el
      mismo criterio de repetición que ya mide el arnés; sería un cambio de
      `generate_candidates` y de la SPEC §7.
+
+### Diagnóstico del ranking (fase 8) y propuesta de arreglo (2026-12-18)
+
+- **Estado:** abierta, a la espera del arquitecto. Cifras en la nota de la
+  [fase 8](sessions/2026-12-18-fase-8.md). No se ha cambiado el detector.
+- **Datos:**
+  - El volumen bruto no distingue los candidatos que aciertan dentro del top 40
+    (AUC agrupado 0,506); la parte de mensajes distintos sí, con el mismo signo
+    en los dos fixtures (0,678, p=0,015 sin corregir por comparaciones).
+  - Ningún eje del juez separa con significación; la novedad es el único con el
+    mismo signo en los dos (AUC agrupado 0,61, p=0,076).
+  - Para pasar en K=20 hacen falta 5/9 (Rubius, que tiene 5) y 4/8 (DjMaRiiO, que
+    tiene 2). Con 8-9 momentos el test solo detecta con un 80 % de potencia un
+    detector que capture el 60 % de los momentos.
+- **Corrección a D21:** la última frase («ni suprimir la tormenta … recuperan
+  aciertos@20») procede de un contrafactual que no rellenaba el top K. Con
+  relleno, descartar los picos con ≤35 % de mensajes distintos da 6/8 en
+  DjMaRiiO (p=0,0001) y no cambia Rubius. Queda por decidir si se anota una fe de
+  erratas en D21 o se abre D22.
+- **Propuesta (una): filtro de repetición en la selección de picos.** Un pico
+  cuya ventana de 60 s tiene como mucho un 35 % de mensajes distintos gana la
+  supresión de no-máximos pero no se emite, y el top K se completa con los
+  siguientes. Se probará en la fase siguiente contra la misma barra (K=20,
+  configuración fijada, los dos fixtures, conteo por momento), con el umbral
+  fijado antes de medir. Un PASS sobre estos dos fixtures no prueba que
+  generalice: hace falta una tercera VOD (necesita el OK del arquitecto) o la
+  referencia ampliada de la propuesta 1 de la fase 7.
