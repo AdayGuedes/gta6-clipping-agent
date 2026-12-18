@@ -634,3 +634,30 @@ arquitecto las resuelva y se registren como D-n.
      igualmente, la regla de menor coste medida es un pico por tormenta, con el
      mismo criterio de repetición que ya mide el arnés; sería un cambio de
      `generate_candidates` y de la SPEC §7.
+
+### Diagnóstico del ranking (fase 8) y propuesta de arreglo (2026-12-18)
+
+- **Estado:** abierta, a la espera del arquitecto. Cifras en la nota de la
+  [fase 8](sessions/2026-12-18-fase-8.md). No se ha cambiado el detector.
+- **Datos:**
+  - El volumen bruto no distingue los candidatos que aciertan dentro del top 40
+    (AUC agrupado 0,506); la parte de mensajes distintos sí, con el mismo signo
+    en los dos fixtures (0,678, p=0,015 sin corregir por comparaciones).
+  - Ningún eje del juez separa con significación; la novedad es el único con el
+    mismo signo en los dos (AUC agrupado 0,61, p=0,076).
+  - Para pasar en K=20 hacen falta 5/9 (Rubius, que tiene 5) y 4/8 (DjMaRiiO, que
+    tiene 2). Con 8-9 momentos el test solo detecta con un 80 % de potencia un
+    detector que capture el 60 % de los momentos.
+- **Corrección a D21:** la última frase («ni suprimir la tormenta … recuperan
+  aciertos@20») procede de un contrafactual que no rellenaba el top K. Con
+  relleno, descartar los picos con ≤35 % de mensajes distintos da 6/8 en
+  DjMaRiiO (p=0,0001) y no cambia Rubius. Queda por decidir si se anota una fe de
+  erratas en D21 o se abre D22.
+- **Propuesta (una): filtro de repetición en la selección de picos.** Un pico
+  cuya ventana de 60 s tiene como mucho un 35 % de mensajes distintos gana la
+  supresión de no-máximos pero no se emite, y el top K se completa con los
+  siguientes. Se probará en la fase siguiente contra la misma barra (K=20,
+  configuración fijada, los dos fixtures, conteo por momento), con el umbral
+  fijado antes de medir. Un PASS sobre estos dos fixtures no prueba que
+  generalice: hace falta una tercera VOD (necesita el OK del arquitecto) o la
+  referencia ampliada de la propuesta 1 de la fase 7.

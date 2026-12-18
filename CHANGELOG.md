@@ -29,6 +29,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Count harness hits by distinct reference moment and print both tables (D20)
 - Clamp judge timestamps that leave the candidate window by 2 s or less (D20)
 - Measure repeated-message storms in the harness output without filtering them (D20)
+- Add --k and by-moment evaluation to the CLI
+- Record D21 and the phase 8 ranking diagnosis with a repetition-filter proposal
 
 ### Changed
 

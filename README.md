@@ -34,6 +34,8 @@ Argumentos:
   Twitch de ese VOD), en JSON o CSV con las claves `start_s` y `end_s` (las
   demás se ignoran). Si se pasa, se imprime cuántos de esos clips detecta el
   agente entre sus momentos propuestos (acierto = solape de ±60 s).
+- `--k`: opcional. Cuántos picos de chat pasan a candidatos del juez (20 por
+  defecto). La salida sigue siendo de como mucho 5 momentos.
 
 Los tiempos de todos los ficheros pueden ir en segundos o como `"HH:MM:SS"`.
 

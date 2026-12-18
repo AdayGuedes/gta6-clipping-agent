@@ -1,13 +1,14 @@
 # PROGRESS
 
-**Fase actual:** v1 abierta, fase 7 (instrumento de medición y corrida del juez
-a K=40, alcance en [D20](docs/DECISIONS.md)) implementada y en PR. Las fases 5 y
-6 están fusionadas y cerradas (PR #7 y #8). El v0 está cerrado: la prueba con un VOD real de
-8:34:30 ([nota de la fase 4](docs/sessions/2026-11-19-fase-4.md)) dio 0
-candidatos y 0/10 clips de referencia, porque el chat de ese directo es
-demasiado plano para el umbral ×1,5 (máximo ×1,31). El detector (ventana
-deslizante de 60 s, top-K y línea base global) queda decidido en
-[D15](docs/DECISIONS.md) y D20.
+**Fase actual:** v1 abierta, fase 8 (diagnóstico del ranking del detector y
+propuesta de arreglo, [D21](docs/DECISIONS.md)) implementada y en PR. Las fases 5,
+6 y 7 están fusionadas y cerradas (PR #7, #8 y #9). El v0 está cerrado: la
+prueba con un VOD real de 8:34:30
+([nota de la fase 4](docs/sessions/2026-11-19-fase-4.md)) dio 0 candidatos y 0/10
+clips de referencia, porque el chat de ese directo es demasiado plano para el
+umbral ×1,5 (máximo ×1,31). El detector (ventana deslizante de 60 s, top-K y
+línea base global) queda decidido en [D15](docs/DECISIONS.md) y D20; el criterio
+de aceptación de D15 está declarado no superado en D21.
 
 ## Fases v0
 
@@ -52,8 +53,8 @@ deslizante de 60 s, top-K y línea base global) queda decidido en
       arnés cuenta por clip); con juez, 0/10 clips y 1 fallo de validación.
       Decidido en D20, que aprueba el alcance de la fase 7
       ([nota](docs/sessions/2026-11-23-validacion-djmariio.md))
-- [x] Fase 7 instrumento y lectura del juez (D20), en este orden; en PR, 713
-      tests en verde ([nota](docs/sessions/2026-11-24-fase-7.md)):
+- [x] Fase 7 instrumento y lectura del juez (D20), en este orden; fusionada
+      (PR #9), 713 tests en verde ([nota](docs/sessions/2026-11-24-fase-7.md)):
       - [x] Arnés por momento distinto (clips solapados o a menos de 60 s se
         fusionan) y recálculo de los dos fixtures con ambas cuentas. Por
         momento en K=20: Rubius PASS (5/9, p=0,0165), DjMaRiiO FAIL (2/8,
@@ -65,3 +66,14 @@ deslizante de 60 s, top-K y línea base global) queda decidido en
       - [x] Corrida del juez a K=40 con el instrumento corregido: sin evidencia
         de que ordene mejor que el detector ni que el azar (8 candidatos que
         aciertan por VOD). Decisiones pendientes en DECISIONS (Propuestas)
+- [x] Fase 8 diagnóstico del ranking (D21), 725 tests en verde
+      ([nota](docs/sessions/2026-12-18-fase-8.md)); el arreglo no se implementa
+      en esta fase:
+      - [x] CLI con `--k` y evaluación por momento
+      - [x] Diagnóstico: el volumen bruto no ordena el top 40 (AUC agrupado
+        0,506), ningún eje del juez separa, y con 8-9 momentos el test solo
+        detecta q ≥ 0,6. Para pasar en K=20 hacen falta 5/9 y 4/8
+      - [x] Una propuesta: filtro de repetición en la selección de picos (≤35 %
+        de mensajes distintos). Con relleno da 6/8 en DjMaRiiO y no cambia
+        Rubius; corrige la última frase de D21. A probar en la fase 9 y, para
+        declarar el criterio, con una tercera VOD
