@@ -61,11 +61,7 @@ def evaluate(
     )
 
 
-def format_report(report: EvaluationReport) -> list[str]:
-    summary = (
-        f"Evaluation: {report.detected}/{report.total} reference clips detected "
-        f"(tolerance +/-{TOLERANCE_S} s)"
-    )
+def _format_lines(summary: str, report: EvaluationReport) -> list[str]:
     lines = [summary]
     for result in report.clips:
         status = "detected" if result.detected else "missed"
@@ -74,3 +70,26 @@ def format_report(report: EvaluationReport) -> list[str]:
             f"{seconds_to_hhmmss(result.clip.end_s)}: {status}"
         )
     return lines
+
+
+def format_report(report: EvaluationReport) -> list[str]:
+    summary = (
+        f"Evaluation: {report.detected}/{report.total} reference clips detected "
+        f"(tolerance +/-{TOLERANCE_S} s)"
+    )
+    return _format_lines(summary, report)
+
+
+def evaluate_by_moment(
+    moments: Sequence[Moment], reference: Sequence[ReferenceClip]
+) -> EvaluationReport:
+    return evaluate(moments, merge_reference(reference))
+
+
+def format_moment_report(report: EvaluationReport) -> list[str]:
+    summary = (
+        f"Evaluation by moment: {report.detected}/{report.total} reference moments "
+        f"detected (clips less than {MOMENT_GAP_S} s apart merged, "
+        f"tolerance +/-{TOLERANCE_S} s)"
+    )
+    return _format_lines(summary, report)

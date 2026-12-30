@@ -7,6 +7,8 @@ from src.evaluate import (
     ClipResult,
     EvaluationReport,
     evaluate,
+    evaluate_by_moment,
+    format_moment_report,
     format_report,
     merge_reference,
     window_matches,
@@ -314,3 +316,46 @@ def test_fusing_the_reference_never_changes_which_windows_hit():
         assert any(window_matches(*window, c) for c in reference) == any(
             window_matches(*window, c) for c in fused
         )
+
+
+def test_evaluate_by_moment_merges_close_clips_before_counting():
+    reference = [make_clip(1000, 1030), make_clip(1050, 1080), make_clip(5000, 5030)]
+
+    report = evaluate_by_moment([make_moment(990, 1020)], reference)
+
+    assert report.total == 2
+    assert report.detected == 1
+    assert [result.clip for result in report.clips] == [
+        make_clip(1000, 1080),
+        make_clip(5000, 5030),
+    ]
+
+
+def test_evaluate_by_moment_equals_evaluate_when_no_clips_are_close():
+    reference = [make_clip(1000, 1030), make_clip(5000, 5030)]
+    moments = [make_moment(990, 1020)]
+
+    assert evaluate_by_moment(moments, reference) == evaluate(moments, reference)
+
+
+def test_format_moment_report_exact_lines():
+    reference = [make_clip(1000, 1030), make_clip(1050, 1080), make_clip(5000, 5030)]
+    report = evaluate_by_moment([make_moment(990, 1020)], reference)
+
+    assert format_moment_report(report) == [
+        (
+            "Evaluation by moment: 1/2 reference moments detected "
+            "(clips less than 60 s apart merged, tolerance +/-60 s)"
+        ),
+        "  - 00:16:40-00:18:00: detected",
+        "  - 01:23:20-01:23:50: missed",
+    ]
+
+
+def test_format_moment_report_with_an_empty_reference():
+    assert format_moment_report(evaluate_by_moment([], [])) == [
+        (
+            "Evaluation by moment: 0/0 reference moments detected "
+            "(clips less than 60 s apart merged, tolerance +/-60 s)"
+        )
+    ]

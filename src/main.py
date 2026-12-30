@@ -6,11 +6,21 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Protocol, TextIO, runtime_checkable
 
-from src.evaluate import evaluate, format_report
+from src.evaluate import (
+    evaluate,
+    evaluate_by_moment,
+    format_moment_report,
+    format_report,
+)
 from src.judge import GeminiJudge, Judge, JudgeConfigError, judge_candidates
 from src.loaders import LoadError, load_chat, load_reference, load_transcript
 from src.models import Moment
-from src.peaks import ChatSpanError, InsufficientChatError, generate_candidates
+from src.peaks import (
+    ChatSpanError,
+    DetectorConfig,
+    InsufficientChatError,
+    generate_candidates,
+)
 
 EXIT_OK = 0
 EXIT_FATAL = 1
@@ -76,6 +86,7 @@ def run(
     judge: Judge,
     reference_path: Path | None = None,
     stream: TextIO | None = None,
+    top_k: int = DetectorConfig.top_k,
 ) -> list[Moment]:
     inputs = [transcript_path, chat_path]
     if reference_path is not None:
@@ -87,7 +98,7 @@ def run(
     events = load_chat(chat_path)
     reference = None if reference_path is None else load_reference(reference_path)
 
-    candidates = generate_candidates(events)
+    candidates = generate_candidates(events, config=DetectorConfig(top_k=top_k))
     moments, errors = judge_candidates(candidates, segments, judge)
     diagnostics = [f"Candidate errors: {len(errors)}"]
     diagnostics.extend(f"  - {error}" for error in errors)
@@ -105,6 +116,7 @@ def run(
     lines = [f"Moments: {len(moments)} written to {out_path}", *diagnostics]
     if reference is not None:
         lines.extend(format_report(evaluate(moments, reference)))
+        lines.extend(format_moment_report(evaluate_by_moment(moments, reference)))
     lines.append(PENDING_REVIEW)
     for line in lines:
         print(line, file=stream)
@@ -131,14 +143,25 @@ def _parser() -> argparse.ArgumentParser:
         type=Path,
         help="optional reference clips (.json or .csv) to evaluate against",
     )
+    parser.add_argument(
+        "--k",
+        type=int,
+        default=DetectorConfig.top_k,
+        help="how many chat peaks become candidates for the judge (default: %(default)s)",
+    )
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    args = _parser().parse_args(argv)
+    parser = _parser()
+    args = parser.parse_args(argv)
+    try:
+        DetectorConfig(top_k=args.k)
+    except ValueError as error:
+        parser.error(str(error))
     try:
         judge = GeminiJudge()
-        run(args.transcript, args.chat, args.out, judge, args.reference)
+        run(args.transcript, args.chat, args.out, judge, args.reference, top_k=args.k)
     except (
         AllCandidatesFailedError,
         ChatSpanError,

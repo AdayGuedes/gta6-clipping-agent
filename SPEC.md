@@ -238,13 +238,23 @@ a igualdad, por inicio ascendente.
 ## 9. CLI (fase 4)
 
 ```bash
-python -m src.main --transcript <fichero> --chat <fichero> --out resultados.json [--reference <fichero>]
+python -m src.main --transcript <fichero> --chat <fichero> --out resultados.json [--reference <fichero>] [--k 20]
 ```
+
+`--k` es el número de picos de chat que pasan a candidatos del juez (20 por
+defecto, el tope de D15). Debe ser un entero de al menos 1; con un valor no
+válido el CLI sale con 2 antes de llamar al juez. La salida sigue siendo de
+como mucho 5 momentos: `--k` solo cambia cuántos candidatos se juzgan.
 
 `--reference` es opcional: si se pasa, el CLI evalúa los momentos propuestos
 contra los clips de referencia de la sección 10. Una referencia sin ningún clip
 es un error de carga («reference has no clips»): el CLI sale con 1 antes de
 llamar al juez.
+
+La evaluación se imprime dos veces, como el arnés (D20): `Evaluation`, por clip
+de referencia, y `Evaluation by moment`, por momento distinto (los clips
+solapados o a menos de 60 s se fusionan antes de contar). La segunda es la que
+se compara con el arnés.
 
 ### 9.1 Arnés de evaluación sin juez (fase 5)
 
