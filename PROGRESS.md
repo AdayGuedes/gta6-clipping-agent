@@ -75,5 +75,5 @@ de aceptación de D15 está declarado no superado en D21.
         detecta q ≥ 0,6. Para pasar en K=20 hacen falta 5/9 y 4/8
       - [x] Una propuesta: filtro de repetición en la selección de picos (≤35 %
         de mensajes distintos). Con relleno da 6/8 en DjMaRiiO y no cambia
-        Rubius; corrige la última frase de D21. A probar en la fase 9 y, para
+        Rubius; corrige la mitad de la tormenta de la última frase de D21. A probar en la fase 9 y, para
         declarar el criterio, con una tercera VOD

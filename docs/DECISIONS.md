@@ -552,7 +552,9 @@ propuestas que salen del alcance de la SPEC se registran abajo, en
   resultados medidos a K=20 (Rubius 5/9, DjMaRiiO 2/8), no en esa frase. El 6/8
   con relleno no declara el criterio superado: la regla se encontró mirando
   estos dos fixtures, así que es una hipótesis para la fase 9, no una
-  validación.
+  validación. De esa frase solo cae la mitad de la tormenta: reordenar por el
+  total del juez tampoco recupera aciertos (4/9 en Rubius y 3/8 en DjMaRiiO, por
+  debajo de los 5 y 4 que hacen falta).
 
 ## Propuestas
 
@@ -658,7 +660,7 @@ arquitecto las resuelva y se registren como D-n.
   - Para pasar en K=20 hacen falta 5/9 (Rubius, que tiene 5) y 4/8 (DjMaRiiO, que
     tiene 2). Con 8-9 momentos el test solo detecta con un 80 % de potencia un
     detector que capture el 60 % de los momentos.
-- **Corrección a D21:** la última frase («ni suprimir la tormenta … recuperan
+- **Corrección a D21:** la mitad de la tormenta de la última frase («ni suprimir la tormenta … recuperan
   aciertos@20») procede de un contrafactual que no rellenaba el top K. Con
   relleno, descartar los picos con ≤35 % de mensajes distintos da 6/8 en
   DjMaRiiO (p=0,0001) y no cambia Rubius. Anotada como fe de erratas en D21 (30-dic-2026);
