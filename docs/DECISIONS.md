@@ -543,6 +543,16 @@ propuestas que salen del alcance de la SPEC se registran abajo, en
   recuperan aciertos@20, según el contrafactual de la fase 7.
 - **Consecuencia:** la fase 8 es diagnóstico del ranking y propuesta de arreglo;
   el arreglo en sí queda para la fase siguiente, a probar contra la misma barra.
+- **Fe de erratas (30-dic-2026):** la última frase del segundo punto («Ni
+  suprimir la tormenta `!rested` ni reordenar con el juez recuperan
+  aciertos@20») no se sostiene. El contrafactual de la fase 7 quitaba los picos
+  marcados sin rellenar el top K (2/8). Con relleno (descartar los picos con
+  ≤35 % de mensajes distintos y completar con los siguientes) DjMaRiiO da 6/8 en
+  K=20 (p=0,0001) y Rubius no cambia. El veredicto se mantiene: descansa en los
+  resultados medidos a K=20 (Rubius 5/9, DjMaRiiO 2/8), no en esa frase. El 6/8
+  con relleno no declara el criterio superado: la regla se encontró mirando
+  estos dos fixtures, así que es una hipótesis para la fase 9, no una
+  validación.
 
 ## Propuestas
 
@@ -651,8 +661,8 @@ arquitecto las resuelva y se registren como D-n.
 - **Corrección a D21:** la última frase («ni suprimir la tormenta … recuperan
   aciertos@20») procede de un contrafactual que no rellenaba el top K. Con
   relleno, descartar los picos con ≤35 % de mensajes distintos da 6/8 en
-  DjMaRiiO (p=0,0001) y no cambia Rubius. Queda por decidir si se anota una fe de
-  erratas en D21 o se abre D22.
+  DjMaRiiO (p=0,0001) y no cambia Rubius. Anotada como fe de erratas en D21 (30-dic-2026);
+  el 6/8 con relleno es una hipótesis para la fase 9, no una validación.
 - **Propuesta (una): filtro de repetición en la selección de picos.** Un pico
   cuya ventana de 60 s tiene como mucho un 35 % de mensajes distintos gana la
   supresión de no-máximos pero no se emite, y el top K se completa con los
